@@ -1,68 +1,103 @@
-<div align="center">
+<p align="center">
+  <a href="https://janat-yasser.github.io/sysplay/">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/pictures/hero-phone.svg">
+    <img src="docs/pictures/hero.svg" width="880" alt="Systems Playground. Go on, break it. A small network of routers joined by thick cables. A packet is on its way from A to the server S when a pair of scissors cuts the cable between two routers. The cable falls apart, and the packet takes another way: A, R1, R2, R4, S. Three real systems, running in your browser.">
+  </picture>
+  </a>
+</p>
 
-# Systems Playground
+<p align="center">
+  <a href="https://github.com/Janat-Yasser/sysplay/actions/workflows/ci.yml"><img src="https://github.com/Janat-Yasser/sysplay/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+</p>
 
-**Three real systems, and how to break each one.**
+<p align="center">
+  <a href="https://janat-yasser.github.io/sysplay/"><b>Play with it</b></a> &nbsp;&nbsp;
+  <a href="#1-cut-a-cable">The network</a> &nbsp;&nbsp;
+  <a href="#2-squeeze-a-text">The compressor</a> &nbsp;&nbsp;
+  <a href="#3-search-a-store">The database</a> &nbsp;&nbsp;
+  <a href="#run-it-yourself">Run it yourself</a>
+</p>
 
-[Live demo](https://janat-yasser.github.io/sysplay/) · [Run locally](#run-it) · [How the demo runs without a server](#one-codebase-two-ways-to-run)
+A network, a compressor and a database, each small enough to understand and real enough to break. You learn what a system does by watching it work. You learn why it's built that way by breaking it.
 
-[![CI](https://github.com/Janat-Yasser/sysplay/actions/workflows/ci.yml/badge.svg)](https://github.com/Janat-Yasser/sysplay/actions/workflows/ci.yml)
+## 1. Cut a cable
 
-![Packets crossing a mesh network; a cable is cut, the next packet re-routes around it, then a burst of ten at 25% packet loss](docs/network.gif)
+[![Packets cross a network of routers. A cable is cut, the packet on its way takes another route, and then ten packets are sent while one in four gets lost](docs/network.gif)](https://janat-yasser.github.io/sysplay/network/mesh/)
 
-</div>
+Every router knows the cheapest way to everywhere (Dijkstra's algorithm finds it). When you cut a cable, those ways are worked out again. A packet that's already travelling finds out at the next router, and turns off there. If no way is left, it's dropped.
 
----
+> **Break it.** Open the [mesh network](https://janat-yasser.github.io/sysplay/network/mesh/), send a packet from A to the server, and click the cable between R1 and R4 while it's on its way. Then set the packet loss to 25% and send ten at once. Then try the *TTL 2 probe*, which gives up after two hops. That's the trick behind `traceroute`.
 
-### 01 · A packet network
+## 2. Squeeze a text
 
-Routers, hosts and cables on a canvas. Each packet follows a route that Dijkstra's algorithm computes from the current topology.
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/pictures/squeeze-phone.svg">
+    <img src="docs/pictures/squeeze.svg" width="880" alt="Squeeze it. Every column is a character of 8 bits, and the dark squares are what is left of it. aaaaaaaabbbbcc: 82 percent smaller, 112 bits, now 20. The quick brown fox jumps over the lazy dog: 44 percent smaller, 344 bits, now 192. 64 characters, all different: 25 percent smaller, 512 bits, now 384.">
+  </picture>
+</p>
 
-> **Break it:** on the [mesh network](https://janat-yasser.github.io/sysplay/network/mesh/), send a packet, then click the R1–R4 cable to cut it and send another. The routing table is recomputed. A packet that's already in flight re-routes at its next router, or is dropped if no route is left. Then turn packet loss up to 25% and send ten in a row.
+Normally every character takes 8 bits. Huffman's idea is to give the common ones short codes and the rare ones long codes. That works well when some characters are much more common than others. When all of them are equally common, there's nothing to gain from short codes. The last text only shrinks because 64 different characters fit into 6 bits.
 
-You'll see shortest-path routing, why networks have redundant links, and TTL: a TTL-2 probe runs out of hops the way `traceroute` does.
+> **Break it.** [Type your own text](https://janat-yasser.github.io/sysplay/compression/) and watch the tree being built, two smallest numbers at a time. Can you find a text it can't make smaller?
 
-### 02 · A Huffman compressor
+![The tree half built, with the waiting numbers in a row above it](docs/compression.png)
 
-Type any text and watch the code tree being built, one merge at a time, with the priority queue above it. The two smallest counts are pulled, joined and pushed back.
+## 3. Search a store
 
-> **Break it:** compress `aaaaaaaabbbbcc` (82% smaller), then *the quick brown fox jumps over the lazy dog* (44%), then the 64 characters `a`–`z`, `0`–`9`, `A`–`Z`, `!?` once each (25%). With no character more common than another, every code is the same 6 bits, so all that's saved is the gap between 6 and 8.
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/pictures/doors-phone.svg">
+    <img src="docs/pictures/doors.svg" width="880" alt="One door, or all of them. Two walls of 24 lockers, one for each stored key. GET user:1 opens a single door: the key says which door it is. SCAN user: opens all 24 doors, to find 2.">
+  </picture>
+</p>
 
-![The Huffman forest after 9 merges, with the priority queue above it](docs/compression.png)
+The database is a key-value store with a terminal: `PUT`, `GET`, `DELETE`, `SCAN`, `STATS`. Getting one key is quick, because the key itself says where to look. Finding all keys that start with `user:` is slow, because the store keeps no order and has to look at every single one. That's why real databases keep sorted indexes, such as B-trees.
 
-### 03 · A key-value store
+> **Break it.** In the [terminal](https://janat-yasser.github.io/sysplay/database/), type `PUT user:1 Alice`, `PUT user:2 Bob` and `PUT order:9 tea`. Then `SCAN user:`.
 
-A small database driven from a terminal: `PUT`, `GET`, `DELETE`, `SCAN`, `STATS`, with an operation log alongside. Run locally, every write lands in `data/kvstore.json`.
+![The terminal after a few commands, with the stored records and a log of every operation](docs/database.png)
 
-> **Break it:** `PUT user:1 Alice`, `PUT user:2 Bob`, `PUT order:9 tea`, then `SCAN user:`. The store finds those keys by checking *every* key, because a hash map has no order. That O(n) scan is why real databases keep sorted indexes such as B-trees.
+## How real is it?
 
-![The terminal after PUT, GET and SCAN, with stored records and the operation log](docs/database.png)
+- **The network is simulated.** Routes, cuts, lost packets and hop limits follow the real rules, but nothing leaves the page.
+- **The compressor does the real work, but only shows it.** You see the codes and the bits, and there's no compressed file to download.
+- **The database is a toy.** It really stores your data, in one JSON file, and it reads and writes the whole file every time.
 
----
-
-## One codebase, two ways to run
-
-The models in `models/` are plain Node modules: `huffman.js`, `kvstore.js` and `network.js`.
-
-- **Locally**, Express renders the pages and calls the models directly.
-- **On GitHub Pages**, there's no server. `npm run build:static` renders every page with the real app, then wraps the *same, unchanged* model files for the browser:
-  - the key-value store keeps its "file" in `localStorage`;
-  - compression renders the same EJS template in the page;
-  - the text goes in the URL, so you can share a result.
-
-The compression ratio you get online is byte-for-byte the one the server computes.
-
-## Run it
+## Run it yourself
 
 ```bash
 npm install
 npm start               # http://localhost:3000
-npm test                # Huffman round-trip and prefix-free tests
-npm run build:static    # the Pages version, in dist/
+npm test                # 5 tests
+npm run build:static    # the version on GitHub Pages, in dist/
 ```
 
-**Design:** stone-grey pages and one amber accent; green, yellow and red appear only where they mean delivered, waiting or dropped. The database keeps a dark terminal because it is one. IBM Plex Sans and Mono, self-hosted (SIL OFL).
+<details>
+<summary><b>How it runs without a server</b></summary>
 
-**Next:** an LRU cache with eviction shown, a B-tree index so `SCAN` stops being O(n), and a TCP handshake with a congestion window.
+<br>
+
+The network, the compressor and the store are plain Node modules in `models/`. On your computer, Express renders the pages and calls them. GitHub Pages has no server, so `npm run build:static` renders every page with the real app, and then wraps the *same, unchanged* files for the browser:
+
+- the store keeps its "file" in `localStorage`,
+- the compressor renders the same template inside the page,
+- your text goes into the address, so you can share a result.
+
+You get the same bits online as from the server. The tests check that every text survives the round trip, and that no code is the start of another one.
+
+</details>
+
+<details>
+<summary><b>The pictures on this page</b></summary>
+
+<br>
+
+`docs/draw/draw.mjs` draws them. The network is the app's own mesh network from `models/network.js`, and every square in the second picture was counted with `models/huffman.js`.
+
+</details>
+
+**Next:** a cache that forgets what it hasn't used for longest (LRU), an index so that `SCAN` gets fast, and a TCP handshake with a congestion window.
 
 © 2026 Janat Yasser. All rights reserved. See [LICENSE](LICENSE).
